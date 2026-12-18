@@ -19,6 +19,32 @@ pipeline {
                 echo 'Run unit tests on individual components'
                 echo 'Run integration tests on component interactions'
             }
+
+            post {
+                success {
+                    emailext(
+                        to: '$DEFAULT_RECIPIENTS',
+                        subject: "SUCCESS - Testing - Build #${env.BUILD_NUMBER}",
+                        body: """The Unit and Integration Tests stage completed successfully.
+                        Project: ${env.JOB_NAME}
+                        Build: ${env.BUILD_NUMBER}
+                        The build log is attached.""",
+                        attachLog: true
+                    )
+                }
+
+                failure {
+                    emailext(
+                        to: '$DEFAULT_RECIPIENTS',
+                        subject: "FAILURE - Testing - Build #${env.BUILD_NUMBER}",
+                        body: """The Unit and Integration Tests stage failed.
+                        Project: ${env.JOB_NAME}
+                        Build: ${env.BUILD_NUMBER}
+                        The build log is attached.""",
+                        attachLog: true
+                    )
+                }
+            }
         }
 
         stage('Code Analysis') {
@@ -31,7 +57,33 @@ pipeline {
         stage('Security Scan') {
             steps {
                 echo 'Tool: Snyk'
-                echo 'Scan dependencies for security vulnerabilities'
+                echo 'Scan application dependencies for vulnerabilities'
+            }
+
+            post {
+                success {
+                    emailext(
+                        to: '$DEFAULT_RECIPIENTS',
+                        subject: "SUCCESS - Security Scan - Build #${env.BUILD_NUMBER}",
+                        body: """The Security Scan stage completed successfully.
+                        Project: ${env.JOB_NAME}
+                        Build: ${env.BUILD_NUMBER}
+                        The build log is attached.""",
+                        attachLog: true
+                    )
+                }
+
+                failure {
+                    emailext(
+                        to: '$DEFAULT_RECIPIENTS',
+                        subject: "FAILURE - Security Scan - Build #${env.BUILD_NUMBER}",
+                        body: """The Security Scan stage failed.
+                        Project: ${env.JOB_NAME}
+                        Build: ${env.BUILD_NUMBER}
+                        The build log is attached.""",
+                        attachLog: true
+                    )
+                }
             }
         }
 
